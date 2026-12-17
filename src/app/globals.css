@@ -90,6 +90,18 @@ section[id] {
   to   { transform: translateX(var(--len)); }
 }
 
+/* Hero PFD: dots of flow travelling along the process lines */
+@keyframes pfd-dash {
+  from { stroke-dashoffset: 20; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.pfd-flow { animation: pfd-dash 1.2s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pfd-flow { animation: none; opacity: 0; }
+}
+
 /* P&ID Generator: print only the drawing, landscape */
 @media print {
   @page { size: landscape; margin: 10mm; }

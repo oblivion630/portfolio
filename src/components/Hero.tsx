@@ -4,6 +4,7 @@ import { Profile } from '@/data/profile';
 import PipeName from './PipeName';
 import TankButton from './TankButton';
 import StatGauges from './StatGauges';
+import HeroFigure from './HeroFigure';
 
 export default function Hero({ profile }: { profile: Profile }) {
     return (
@@ -57,14 +58,8 @@ export default function Hero({ profile }: { profile: Profile }) {
                         </div>
                     </div>
 
-                    {/* Right: Process flow image */}
-                    <figure className="rounded-xl overflow-hidden border border-slate-800 bg-[#0B1626] shadow-xl">
-                        <img
-                            src="/hero-pfd-final.jpg"
-                            alt="Process flow diagram illustration"
-                            className="w-full h-auto"
-                        />
-                    </figure>
+                    {/* Right: Process flow diagram */}
+                    <HeroFigure />
                 </div>
 
                 {/* Key numbers on pressure gauges */}
