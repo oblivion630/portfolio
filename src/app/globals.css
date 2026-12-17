@@ -89,3 +89,12 @@ section[id] {
   from { transform: translateX(0); }
   to   { transform: translateX(var(--len)); }
 }
+
+/* P&ID Generator: print only the drawing, landscape */
+@media print {
+  @page { size: landscape; margin: 10mm; }
+  body * { visibility: hidden; }
+  .pid-print, .pid-print * { visibility: visible; }
+  .pid-print { position: absolute; left: 0; top: 0; width: 100%; border: 0 !important; }
+  .pid-print svg { width: 100% !important; height: auto !important; }
+}
