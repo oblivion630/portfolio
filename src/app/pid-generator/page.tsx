@@ -25,7 +25,7 @@ export default function PidGeneratorPage() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-12">
                 <section className="max-w-3xl print:hidden">
                     <div className="text-xs font-semibold tracking-[0.18em] uppercase text-accent mb-2">Process control</div>
-                    <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-ink">Rule-Based P&amp;ID Generator</h1>
+                    <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-ink">P&amp;ID Generator</h1>
                     <div className="mt-4 space-y-3 text-body leading-relaxed">
                         <p>
                             A piping and instrumentation diagram (P&amp;ID) shows a process&apos;s equipment, piping, valves and

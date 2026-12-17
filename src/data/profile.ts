@@ -146,7 +146,7 @@ export const profile: Profile = {
         },
         {
             id: "p4",
-            title: "Rule-Based P&ID Generator",
+            title: "P&ID Generator",
             category: "Process Control",
             impact: "Interactive tool that turns a process sketch into a conceptual P&ID with ISA 5.1 tags and explained control loops.",
             tools: ["P&IDs", "ISA 5.1", "Control Philosophy", "AI-Assisted Development"],
