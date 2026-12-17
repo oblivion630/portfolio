@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, ArrowDown, X, Download, Image as ImageIcon, Printer, Trash2, Maximize2, Minimize2, Plus } from 'lucide-react';
-import { UnitSpec, UnitType, UNIT_TYPES, PRESETS, RULE_BY_ID, newUnit, equipmentTags } from '@/lib/pid/rules';
+import { ArrowUp, ArrowDown, X, Download, Image as ImageIcon, Printer, Trash2, Maximize2, Minimize2, Plus, Search } from 'lucide-react';
+import { UnitSpec, UnitType, UNIT_TYPES, PRESETS, RULE_BY_ID, newUnit, equipmentTags, searchUnits } from '@/lib/pid/rules';
 import { buildDiagram } from '@/lib/pid/layout';
 import PidDiagram from './PidDiagram';
 
-const ADDABLE: UnitType[] = ['tank', 'pump', 'reactor', 'hx', 'filter', 'blower'];
+const CATEGORIES = ['Storage & mixing', 'Fluid handling', 'Reaction', 'Heat transfer', 'Separation', 'Solids'] as const;
 
 /** Serialise the live SVG at full size so exports don't depend on the on-screen zoom. */
 function svgMarkup(svg: SVGSVGElement, width: number, height: number) {
@@ -24,18 +24,36 @@ function download(href: string, filename: string) {
     a.click();
 }
 
+function UnitChips({ types, canAdd, onAdd, button }: { types: UnitType[]; canAdd: (t: UnitType) => boolean; onAdd: (t: UnitType) => void; button: string }) {
+    return (
+        <div className="flex flex-wrap gap-1.5">
+            {types.map(t => (
+                <button key={t} className={`${button} !px-2.5 !py-1.5 !text-xs`} disabled={!canAdd(t)}
+                    title={canAdd(t) ? `${UNIT_TYPES[t].label} (${UNIT_TYPES[t].prefix})` : 'v1 draws one air blower'} onClick={() => onAdd(t)}>
+                    <Plus size={13} /> {UNIT_TYPES[t].label}
+                </button>
+            ))}
+        </div>
+    );
+}
+
 export default function PidGenerator() {
     const [units, setUnits] = useState<UnitSpec[]>(() => PRESETS.jacketed.build());
     const [selected, setSelected] = useState<string | null>(null);
     const [fit, setFit] = useState(true);
+    const [query, setQuery] = useState('');
     const svgRef = useRef<SVGSVGElement>(null);
 
     useEffect(() => {
         // Phones get the full-size drawing with horizontal scrolling instead of a tiny fitted one.
         if (window.innerWidth < 768) setFit(false);
         // ?example=bioleach (or jacketed) opens straight into a preset, so examples can be linked.
-        const example = new URLSearchParams(window.location.search).get('example');
+        const params = new URLSearchParams(window.location.search);
+        const example = params.get('example');
         if (example && example in PRESETS) setUnits(PRESETS[example as keyof typeof PRESETS].build());
+        // ?units=tank,pump,column builds any process from a link (unknown names are skipped)
+        const list = params.get('units')?.split(',').filter((t): t is UnitType => t in UNIT_TYPES);
+        if (list?.length) setUnits(list.map(t => newUnit(t)));
     }, []);
 
     const diagram = useMemo(() => buildDiagram(units), [units]);
@@ -53,6 +71,9 @@ export default function PidGenerator() {
     });
     const remove = (id: string) => { setUnits(us => us.filter(u => u.id !== id)); setSelected(null); };
     const load = (key: keyof typeof PRESETS) => { setUnits(PRESETS[key].build()); setSelected(null); };
+    const matches = useMemo(() => searchUnits(query), [query]);
+    const canAdd = (t: UnitType) => !(t === 'blower' && hasBlower);
+    const add = (t: UnitType) => { if (canAdd(t)) setUnits(us => [...us, newUnit(t)]); };
 
     // ---- Exports ----
     const exportSvg = () => {
@@ -90,9 +111,14 @@ export default function PidGenerator() {
         <div className="space-y-4">
             {/* Toolbar */}
             <div className="flex flex-wrap items-center gap-2 print:hidden">
-                <span className="text-sm font-semibold text-muted mr-1">Load example:</span>
-                <button className={button} onClick={() => load('jacketed')}>{PRESETS.jacketed.label}</button>
-                <button className={button} onClick={() => load('bioleach')}>{PRESETS.bioleach.label}</button>
+                <label className="flex items-center gap-2 text-sm font-semibold text-muted">
+                    Load example
+                    <select value="" onChange={e => e.target.value && load(e.target.value as keyof typeof PRESETS)}
+                        className="rounded-md border border-line bg-white px-2 py-2 text-sm font-semibold text-ink outline-none focus:border-accent">
+                        <option value="">Choose…</option>
+                        {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map(k => <option key={k} value={k}>{PRESETS[k].label}</option>)}
+                    </select>
+                </label>
                 <span className="hidden md:block flex-1" />
                 <button className={button} onClick={exportSvg} disabled={!units.length}><Download size={15} /> SVG</button>
                 <button className={button} onClick={exportPng} disabled={!units.length}><ImageIcon size={15} /> PNG</button>
@@ -105,15 +131,26 @@ export default function PidGenerator() {
                 <aside className="rounded-xl border border-line bg-white p-4 space-y-4 print:hidden lg:max-h-[calc(100vh-120px)] lg:overflow-y-auto lg:sticky lg:top-4">
                     <div>
                         <h2 className="text-sm font-semibold uppercase tracking-wider text-accent mb-2">Add a unit (flow order)</h2>
-                        <div className="flex flex-wrap gap-1.5">
-                            {ADDABLE.map(t => (
-                                <button key={t} className={`${button} !px-2.5 !py-1.5 !text-xs`} disabled={t === 'blower' && hasBlower}
-                                    title={t === 'blower' && hasBlower ? 'v1 draws one air blower' : undefined}
-                                    onClick={() => setUnits(us => [...us, newUnit(t)])}>
-                                    <Plus size={13} /> {UNIT_TYPES[t].label}
-                                </button>
-                            ))}
+                        <div className="relative">
+                            <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
+                            <input type="search" value={query} placeholder="Search units, e.g. column, flash, cyclone"
+                                aria-label="Search units" onChange={e => setQuery(e.target.value)}
+                                onKeyDown={e => { if (e.key === 'Enter' && matches[0]) { add(matches[0]); setQuery(''); } }}
+                                className="w-full rounded-md border border-line bg-white py-2 pl-8 pr-2 text-sm text-ink outline-none focus:border-accent" />
                         </div>
+                        <div className="mt-2 max-h-64 overflow-y-auto pr-1 space-y-2">
+                            {query
+                                ? (matches.length
+                                    ? <UnitChips types={matches} canAdd={canAdd} onAdd={t => { add(t); setQuery(''); }} button={button} />
+                                    : <p className="text-sm text-muted">No unit matches &ldquo;{query}&rdquo;.</p>)
+                                : CATEGORIES.map(cat => (
+                                    <div key={cat}>
+                                        <div className="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1">{cat}</div>
+                                        <UnitChips types={matches.filter(t => UNIT_TYPES[t].category === cat)} canAdd={canAdd} onAdd={add} button={button} />
+                                    </div>
+                                ))}
+                        </div>
+                        {query && matches[0] && <p className="mt-1 text-xs text-muted">Press Enter to add {UNIT_TYPES[matches[0]].label}.</p>}
                     </div>
 
                     {!units.length && <p className="text-sm text-muted">Add units left to right in flow order, or load an example.</p>}
@@ -122,9 +159,8 @@ export default function PidGenerator() {
                         {units.map((u, i) => (
                             <li key={u.id} className="rounded-lg border border-line bg-paper p-3">
                                 <div className="flex items-center gap-2">
-                                    <span className="font-bold text-ink tabular-nums">{tags[u.id].tag}</span>
-                                    <span className="text-xs text-muted">{UNIT_TYPES[u.type].label}</span>
-                                    <span className="flex-1" />
+                                    <span className="font-bold text-ink tabular-nums whitespace-nowrap">{tags[u.id].tag}</span>
+                                    <span className="flex-1 min-w-0 truncate text-xs text-muted">{UNIT_TYPES[u.type].label}</span>
                                     <button aria-label="Move up" className="p-1 text-muted hover:text-accent disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={15} /></button>
                                     <button aria-label="Move down" className="p-1 text-muted hover:text-accent disabled:opacity-30" disabled={i === units.length - 1} onClick={() => move(i, 1)}><ArrowDown size={15} /></button>
                                     <button aria-label={`Remove ${tags[u.id].tag}`} className="p-1 text-muted hover:text-red-600" onClick={() => remove(u.id)}><X size={15} /></button>

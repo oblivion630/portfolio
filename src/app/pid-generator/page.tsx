@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     description: 'Build a simple process and get a conceptual P&ID with ISA 5.1 tags, standard instrumentation and control loops, each explained.',
 };
 
-const UNIT_ORDER: UnitType[] = ['tank', 'pump', 'reactor', 'hx', 'filter', 'blower'];
+const UNIT_ORDER = Object.keys(UNIT_TYPES) as UnitType[];
 
 export default function PidGeneratorPage() {
     return (

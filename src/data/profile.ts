@@ -148,10 +148,10 @@ export const profile: Profile = {
             category: "Process Control",
             impact: "Interactive tool that turns a process sketch into a conceptual P&ID with ISA 5.1 tags and explained control loops.",
             tools: ["P&IDs", "ISA 5.1", "Control Philosophy", "AI-Assisted Development"],
-            description: "Users add tanks, pumps, reactors, heat exchangers, filters and blowers in flow order, and the generator applies my control philosophy rules to add standard instrumentation, valves and control loops, tag them to ISA 5.1, and draw the diagram. Clicking any item explains why it is there.",
+            description: "Users search for and add units in flow order (tanks, pumps, reactors, exchangers, distillation columns, separators, compressors, crystallizers, thickeners and more), and the generator applies my control philosophy rules to add standard instrumentation, valves and control loops, tag them to ISA 5.1, and draw the diagram. Clicking any item explains why it is there.",
             featured: true,
             bullets: [
-                "Defined the control philosophy for six unit types, including reactor temperature, level, pressure, pH, dissolved-oxygen and ORP loops, and implemented it with AI-assisted development.",
+                "Defined the control philosophy for 17 unit types, from reactors and distillation columns to compressors, crystallizers and thickeners, and implemented it with AI-assisted development.",
                 "Generates a clean left-to-right P&ID with orthogonal line routing, field vs. control-room instrument bubbles, standard valve symbols, a legend and a title block, exportable to SVG, PNG or PDF.",
                 "Includes a 5-stage continuous bioleaching circuit example, the process from my capstone design."
             ],

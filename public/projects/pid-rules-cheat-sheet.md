@@ -10,7 +10,7 @@ For each loop: what it does, why it is built that way, and the follow-up questio
 - **First letter = what is measured:** T temperature, L level, P pressure, F flow, A analysis (pH, DO, ORP), PD differential pressure.
 - **Next letters = what the instrument does:** T transmitter, I indicator, C controller, V valve, AH / AL high and low alarm, SV safety valve.
 - **Number = the loop.** It matches the equipment it serves: TIC-301 belongs to R-301.
-- **Number series per equipment type:** tanks 100s, pumps 200s, reactors 300s, exchangers 400s, filters 500s, blowers 600s. This keeps every tag unique. Without it, R-101 and E-101 would both have a TIC-101.
+- **Number series per equipment type:** tanks 100s, pumps 200s, reactors 300s, exchangers 400s, filters 500s, blowers 600s, separators 700s, columns 800s, absorbers 900s, then 1000s and up for the rest (MX-1001, CR-1101 …). This keeps every tag unique. Without it, R-101 and E-101 would both have a TIC-101.
 - **Suffixes** tell apart loops of the same type on one unit: AIC-301A (pH), AIC-301B (DO), AI-301C (ORP).
 - **Bubble with a line through it** = in the control room (DCS). **Plain bubble** = mounted in the field.
 
@@ -125,6 +125,113 @@ For each loop: what it does, why it is built that way, and the follow-up questio
 
 ---
 
+## Two-phase separator / flash drum (V)
+
+**Pressure: PT → PIC → PV on the vapour outlet**
+- **Why:** drum pressure sets how much of the feed flashes to vapour, and keeps flow to the next units steady. Pressure is held by letting vapour out.
+
+**Level: LT → LIC → LV on the liquid outlet, with LAH / LAL**
+- **Why:** the liquid level acts as a seal. Too low and gas blows through into the liquid line (**gas blow-by**); too high and liquid carries over into the vapour line.
+
+**PSV on the vessel**
+- **Why:** protects the drum if the vapour outlet is blocked.
+
+---
+
+## Distillation column (C)
+
+This is the classic "material balance" scheme. Each loop has one job:
+
+| Loop | Measures | Moves | Why |
+|---|---|---|---|
+| PIC | Overhead pressure | Condenser cooling water | Pressure sets the boiling point on every tray; condensing faster lowers pressure |
+| LIC (reflux drum) | Drum level | Distillate draw | Drum level is a product balance, so the product rate takes it |
+| FIC (reflux) | Reflux flow | Reflux valve | Reflux ratio sets the separation, so hold it steady |
+| TIC (tray) | A sensitive tray temperature | Reboiler steam | Tray temperature infers composition; boil-up corrects it |
+| LIC (sump) | Bottoms level | Bottoms draw | Keeps liquid for the reboiler, so it never runs dry |
+| PDI | Top-to-bottom pressure drop | (alarm) | A sharp rise means **flooding** |
+
+- **Likely question:** *"Why control a tray temperature instead of product composition?"* Online analyzers are slow and expensive. At a fixed pressure, a tray's temperature tracks its composition, so it is a fast **inferential** measurement.
+- **Likely question:** *"Why is pressure control important in distillation?"* Every boiling point depends on pressure. If pressure swings, tray temperatures swing too, and the temperature controller is fooled.
+
+---
+
+## Absorber / scrubber (AB)
+
+- **FT → FIC → FV on the lean solvent:** the solvent-to-gas ratio sets how much is absorbed. Too little and the gas is off-spec; too much wastes solvent and regeneration energy.
+- **LT → LIC → LV on the rich solvent:** a liquid seal in the bottom stops gas leaving with the liquid.
+- **PDI with PDAH:** rising pressure drop means flooding or fouled packing.
+- **AT → AI on the outlet gas (e.g. CO₂):** confirms the treated gas meets spec.
+
+---
+
+## Mixing tank (MX)
+
+Same as a storage tank, plus an **agitator** to blend additions and keep solids suspended. The low-level alarm also matters because an impeller running near the surface splashes and pulls in air.
+
+---
+
+## Crystallizer (CR)
+
+- **TT → TIC → TV on the coolant:** temperature sets **supersaturation**. Controlling the cooling rate controls crystal size: cooling too fast makes lots of fine crystals and crusts on the walls.
+- **LT → LIC → LV on the slurry outlet:** level sets residence time, which is how long crystals have to grow.
+- **Agitator:** keeps crystals suspended so they grow evenly and do not cake.
+- **DT → DI (option):** slurry density tracks the solids content.
+
+---
+
+## Evaporator (EV)
+
+- **PT → PIC → PV on the vapour outlet:** pressure sets the boiling temperature. Vacuum lowers it to protect heat-sensitive products.
+- **FT → FIC → FV on the steam:** the steam rate sets the heat input, and so the evaporation rate.
+- **LT → LIC → LV on the concentrate:** keeps the heating tubes covered. Dry tubes overheat and scale.
+- **DT → DI (option):** confirms concentrate strength.
+
+---
+
+## Compressor (K)
+
+- **Anti-surge: FT on the suction → FIC → recycle valve.** Below a minimum flow a centrifugal compressor **surges**: the flow reverses back and forth, with violent vibration that can wreck it. Recycling some discharge gas back to the suction keeps the flow above the surge line.
+- **Check valve on the discharge:** stops high-pressure gas flowing back when the compressor trips.
+- **PI, TI with TAH on the discharge:** compression heats the gas; high temperature damages seals and valves.
+- **PSV on the discharge:** a blocked outlet could exceed the piping rating.
+- **Likely question:** *"What is surge and how do you prevent it?"* Flow reversal at low flow; prevent it with an anti-surge recycle that opens before the operating point reaches the surge line.
+
+---
+
+## Centrifuge (CF)
+
+- **ST → SI:** separation depends on g-force, which depends on speed.
+- **VT → VI with VAH:** an unbalanced load or worn bearings show up as vibration. The alarm protects the machine.
+- **Feed isolation valve:** stop feed for cleaning or rebalancing.
+
+---
+
+## Thickener / clarifier (TH)
+
+- **Underflow DT → DIC → underflow pump speed:** holds the underflow solids at target and stops the bed building up until it bogs the rake.
+- **FT → FIC → FV on the flocculant:** the dose sets settling rate and overflow clarity.
+- **Bed level LT → LI with LAH:** a rising bed risks solids in the overflow and rake overload.
+- **AT (turbidity) → AI on the overflow:** confirms the overflow is clear.
+- **Likely question:** *"Why control underflow density with pump speed instead of a valve?"* Slurries are abrasive and can plug a throttling valve; a variable-speed pump avoids that.
+
+---
+
+## Hydrocyclone (CY)
+
+- **PT → PI with PAH / PAL on the feed:** feed pressure sets the **cut size**. Low pressure sends coarse particles to the overflow; high pressure wears the cyclone quickly.
+- **Feed isolation valve:** lets one cyclone in a cluster be taken offline, for example to change a worn apex.
+
+---
+
+## Rotary dryer (D)
+
+- **Inlet air TT → TIC → TV on the heater steam:** inlet temperature sets the drying rate. Too hot can degrade the product or start a fire.
+- **Exhaust TT → TI with TAH:** exhaust temperature is a good stand-in for product dryness, and the high alarm warns of overheating.
+- **AT (moisture) → AI (option):** confirms the product meets its moisture spec.
+
+---
+
 ## Quick answers to common interview questions
 
 | Question | Short answer |
@@ -137,6 +244,9 @@ For each loop: what it does, why it is built that way, and the follow-up questio
 | Why monitor ORP instead of controlling it? | No single valve sets ORP directly. It is a process health indicator. |
 | What does a line through an instrument bubble mean? | It is accessible to the operator in the control room (DCS). A plain bubble is field-mounted. |
 | What does a check valve do? | Allows flow in one direction only, preventing backflow. |
+| How is a distillation column controlled? | Pressure by the condenser, reflux on flow, drum level by distillate, tray temperature by reboiler steam, sump level by bottoms. |
+| What is compressor surge? | Flow reversal at low flow. An anti-surge recycle valve keeps flow above the surge line. |
+| Why does a flash drum need level control? | To keep a liquid seal: no gas blow-by into the liquid line, no liquid carryover into the vapour line. |
 
 ---
 

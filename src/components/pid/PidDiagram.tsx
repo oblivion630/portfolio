@@ -62,12 +62,102 @@ function Instrument({ p, selected }: { p: Extract<Primitive, { kind: 'instrument
     );
 }
 
+/** Motor on the top head, shaft and pitched-blade impeller. */
+function Agitator({ cx, top, bottom, stroke }: { cx: number; top: number; bottom: number; stroke: string }) {
+    return (
+        <g>
+            <rect x={cx - 10} y={top - 30} width={20} height={22} rx={3} fill="#fff" stroke={stroke} strokeWidth={1.4} />
+            <line x1={cx} y1={top - 8} x2={cx} y2={bottom} stroke={stroke} strokeWidth={1.6} />
+            <path d={`M${cx - 22} ${bottom - 7} L${cx} ${bottom} L${cx + 22} ${bottom + 7} M${cx - 22} ${bottom + 7} L${cx} ${bottom} L${cx + 22} ${bottom - 7}`} fill="none" stroke={stroke} strokeWidth={2.2} />
+        </g>
+    );
+}
+
 function Equipment({ p, selected }: { p: Extract<Primitive, { kind: 'equipment' }>; selected: boolean }) {
     const { x, y, w, h } = p;
     const stroke = selected ? SELECT : INK, sw = selected ? 2.8 : 2, fill = '#F8FAFC';
     switch (p.equipment) {
         case 'tank':
-            return <rect x={x} y={y} width={w} height={h} rx={14} fill={fill} stroke={stroke} strokeWidth={sw} />;
+            return (
+                <g>
+                    <rect x={x} y={y} width={w} height={h} rx={14} fill={fill} stroke={stroke} strokeWidth={sw} />
+                    {p.flags?.agitated && <Agitator cx={x + w / 2} top={y} bottom={y + h - 45} stroke={stroke} />}
+                </g>
+            );
+        case 'separator':
+            return <rect x={x} y={y} width={w} height={h} rx={30} fill={fill} stroke={stroke} strokeWidth={sw} />;
+        case 'column':
+        case 'absorber': {
+            const internals = p.equipment === 'column'
+                ? Array.from({ length: Math.floor((h - 40) / 24) }, (_, i) => y + 30 + i * 24)
+                    .map(ty => <line key={ty} x1={x} y1={ty} x2={x + w - 14} y2={ty} stroke={MUTED} strokeWidth={1} />)
+                : [<path key="packing" d={`M${x} ${y + 60} L${x + w} ${y + h - 60} M${x + w} ${y + 60} L${x} ${y + h - 60} M${x} ${y + 60} H${x + w} M${x} ${y + h - 60} H${x + w}`} fill="none" stroke={MUTED} strokeWidth={1} />];
+            return (
+                <g>
+                    <rect x={x} y={y} width={w} height={h} rx={w / 2} fill={fill} stroke={stroke} strokeWidth={sw} />
+                    {internals}
+                </g>
+            );
+        }
+        case 'refluxDrum':
+            return <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={fill} stroke={stroke} strokeWidth={sw} />;
+        case 'condenser':
+        case 'reboiler':
+        case 'heater':
+            return (
+                <g>
+                    <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={fill} stroke={stroke} strokeWidth={1.8} />
+                    <path d={`M${x + 10} ${y + h / 2} l8 -6 l8 12 l8 -12 l8 12 l8 -12 l8 12 l${w - 66} -6`} fill="none" stroke={MUTED} strokeWidth={1} />
+                </g>
+            );
+        case 'evaporator':
+            return (
+                <g>
+                    <rect x={x} y={y} width={w} height={h} rx={20} fill={fill} stroke={stroke} strokeWidth={sw} />
+                    {/* calandria: steam chest with vertical tubes */}
+                    <rect x={x} y={y + h - 100} width={w} height={60} fill="none" stroke={stroke} strokeWidth={1.2} />
+                    {[0.2, 0.35, 0.5, 0.65, 0.8].map(f => <line key={f} x1={x + w * f} y1={y + h - 100} x2={x + w * f} y2={y + h - 40} stroke={MUTED} strokeWidth={1} />)}
+                </g>
+            );
+        case 'compressor':
+            return <path d={`M${x} ${y + 12} L${x + w} ${y} L${x + w} ${y + h} L${x} ${y + h - 12} Z`} fill={fill} stroke={stroke} strokeWidth={sw} strokeLinejoin="round" />;
+        case 'centrifuge': {
+            const cx = x + w / 2;
+            return (
+                <g>
+                    <path d={`M${x} ${y} H${x + w} V${y + h * 0.6} Q${x + w} ${y + h} ${cx} ${y + h} Q${x} ${y + h} ${x} ${y + h * 0.6} Z`} fill={fill} stroke={stroke} strokeWidth={sw} />
+                    <path d={`M${x + 14} ${y + 14} V${y + h * 0.55} Q${x + 14} ${y + h - 14} ${cx} ${y + h - 14} Q${x + w - 14} ${y + h - 14} ${x + w - 14} ${y + h * 0.55} V${y + 14}`} fill="none" stroke={MUTED} strokeWidth={1} strokeDasharray="4 3" />
+                    <rect x={cx - 10} y={y + h + 6} width={20} height={20} rx={3} fill="#fff" stroke={stroke} strokeWidth={1.4} />
+                    <line x1={cx - 10} y1={y + h + 2} x2={cx - 10} y2={y + h + 6} stroke={stroke} strokeWidth={1.4} />
+                </g>
+            );
+        }
+        case 'thickener': {
+            const cx = x + w / 2;
+            return (
+                <g>
+                    <path d={`M${x} ${y} V${y + 70} L${cx - 14} ${y + h} H${cx + 14} L${x + w} ${y + 70} V${y}`} fill={fill} stroke={stroke} strokeWidth={sw} strokeLinejoin="round" />
+                    <line x1={x} y1={y + 12} x2={x + w} y2={y + 12} stroke={UTIL} strokeWidth={1} strokeDasharray="6 4" />
+                    <rect x={cx - 34} y={y} width={22} height={40} fill="none" stroke={MUTED} strokeWidth={1} />
+                    {/* rake drive, shaft and rake arms */}
+                    <rect x={cx - 10} y={y - 22} width={20} height={16} rx={3} fill="#fff" stroke={stroke} strokeWidth={1.4} />
+                    <line x1={cx} y1={y - 6} x2={cx} y2={y + 95} stroke={stroke} strokeWidth={1.4} />
+                    <path d={`M${cx - 80} ${y + 72} L${cx} ${y + 95} L${cx + 80} ${y + 72}`} fill="none" stroke={stroke} strokeWidth={1.4} />
+                </g>
+            );
+        }
+        case 'cyclone': {
+            const cx = x + w / 2;
+            return <path d={`M${x} ${y} H${x + w} V${y + 30} L${cx + 5} ${y + h} H${cx - 5} L${x} ${y + 30} Z`} fill={fill} stroke={stroke} strokeWidth={sw} strokeLinejoin="round" />;
+        }
+        case 'dryer':
+            return (
+                <g transform={`rotate(4 ${x + w / 2} ${y + h / 2})`}>
+                    <rect x={x} y={y} width={w} height={h} rx={8} fill={fill} stroke={stroke} strokeWidth={sw} />
+                    {[0.22, 0.78].map(f => <rect key={f} x={x + w * f - 5} y={y - 5} width={10} height={h + 10} rx={2} fill="#fff" stroke={stroke} strokeWidth={1.3} />)}
+                    <rect x={x + w * 0.45} y={y - 4} width={22} height={h + 8} rx={2} fill="none" stroke={MUTED} strokeWidth={1} strokeDasharray="3 2" />
+                </g>
+            );
         case 'reactor': {
             const cx = x + w / 2;
             return (
@@ -75,10 +165,9 @@ function Equipment({ p, selected }: { p: Extract<Primitive, { kind: 'equipment' 
                     {/* jacket around the lower part of the shell */}
                     <rect x={x - 8} y={y + 80} width={w + 16} height={h - 72} rx={18} fill="none" stroke={UTIL} strokeWidth={1.3} />
                     <rect x={x} y={y} width={w} height={h} rx={22} fill={fill} stroke={stroke} strokeWidth={sw} />
-                    {/* agitator: motor, shaft, pitched-blade impeller */}
-                    <rect x={cx - 10} y={y - 30} width={20} height={22} rx={3} fill="#fff" stroke={stroke} strokeWidth={1.4} />
-                    <line x1={cx} y1={y - 8} x2={cx} y2={y + h - 45} stroke={stroke} strokeWidth={1.6} />
-                    <path d={`M${cx - 22} ${y + h - 52} L${cx} ${y + h - 45} L${cx + 22} ${y + h - 38} M${cx - 22} ${y + h - 38} L${cx} ${y + h - 45} L${cx + 22} ${y + h - 52}`} fill="none" stroke={stroke} strokeWidth={2.2} />
+                    <Agitator cx={cx} top={y} bottom={y + h - 45} stroke={stroke} />
+                    {p.flags?.crystals && [[0.22, 0.55], [0.72, 0.62], [0.3, 0.8], [0.68, 0.84], [0.46, 0.7]].map(([fx, fy]) =>
+                        <path key={fx} d={`M${x + w * fx} ${y + h * fy - 4} l4 4 l-4 4 l-4 -4 Z`} fill={MUTED} />)}
                     {p.flags?.sparger && <path d={`M${x + 36} ${y} L${x + 36} ${y + h - 18} M${x + 22} ${y + h - 18} L${x + 50} ${y + h - 18}`} fill="none" stroke={UTIL} strokeWidth={1.4} strokeDasharray="3 2" />}
                 </g>
             );
@@ -247,6 +336,14 @@ const PidDiagram = forwardRef<SVGSVGElement, Props>(function PidDiagram({ diagra
             {prims.map((p, i) => p.kind === 'line' && (
                 <path key={i} d={path(p.points)} fill="none" stroke={LINE_STYLE[p.line].stroke} strokeWidth={LINE_STYLE[p.line].width}
                     strokeDasharray={LINE_STYLE[p.line].dash} strokeLinejoin="round" markerEnd={p.arrow ? `url(#arrow-${p.line})` : undefined} />
+            ))}
+            {/* Line hops: break the horizontal line and arc it over the line it crosses */}
+            {prims.map((p, i) => p.kind === 'hop' && (
+                <g key={`hop${i}`}>
+                    <line x1={p.x - 7} y1={p.y} x2={p.x + 7} y2={p.y} stroke="#fff" strokeWidth={LINE_STYLE[p.line].width + 3} />
+                    <line x1={p.x} y1={p.y - 8} x2={p.x} y2={p.y + 8} stroke={LINE_STYLE[p.under].stroke} strokeWidth={LINE_STYLE[p.under].width} />
+                    <path d={`M${p.x - 7} ${p.y} A7 7 0 0 1 ${p.x + 7} ${p.y}`} fill="none" stroke={LINE_STYLE[p.line].stroke} strokeWidth={LINE_STYLE[p.line].width} />
+                </g>
             ))}
             {prims.map((p, i) => {
                 const isSel = 'detail' in p && !!p.detail && p.detail === selected;
