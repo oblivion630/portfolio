@@ -16,7 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
     title: 'Hekmat Kawas | Chemical Engineering – Process & Metallurgy',
-    description: 'Hekmat Kawas — Chemical Engineering (TMU, Dec 2026) and Junior Metallurgist. Open to new graduate roles in process engineering, metallurgy, and R&D.',
+    description: 'Hekmat Kawas — B.Eng, Chemical Engineering (TMU, Dec 2026), with pilot-plant metallurgy experience at Process Research Ortech. Open to new graduate roles in process engineering, metallurgy, and R&D.',
     openGraph: {
         title: 'Hekmat Kawas | Chemical Engineering Portfolio',
         description: 'Open to new graduate roles in process engineering, metallurgy, and R&D.',

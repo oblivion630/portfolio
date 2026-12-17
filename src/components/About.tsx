@@ -4,10 +4,10 @@ import { Profile } from '@/data/profile';
 import { MapPin, GraduationCap, Briefcase, Target } from 'lucide-react';
 
 export default function About({ profile }: { profile: Profile }) {
-    const current = profile.experience[0];
+    const latest = profile.experience[0];
     const facts = [
         { icon: GraduationCap, label: profile.about.education.degree, sub: `${profile.about.education.school} · ${profile.about.education.graduation}` },
-        { icon: Briefcase, label: current.role, sub: `${current.company} · ${current.date}` },
+        { icon: Briefcase, label: latest.role, sub: `${latest.company} · ${latest.date}` },
         { icon: MapPin, label: "Location", sub: profile.location },
         { icon: Target, label: "Interests", sub: "Hydrometallurgy, Battery Recycling, Process Design, Process Safety" },
     ];

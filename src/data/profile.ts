@@ -51,7 +51,7 @@ export interface Profile {
 
 export const profile: Profile = {
     name: "Hekmat Kawas",
-    title: "B.Eng. Chemical Engineering (Dec 2026) · Junior Metallurgist",
+    title: "B.Eng. Chemical Engineering (Dec 2026) · Process & Metallurgy",
     tagline: "Open to full-time new graduate roles in process engineering, metallurgy, and R&D. Bridging pilot-scale operations, process design, and data-driven optimization.",
     location: "Toronto, ON",
     email: "kawas.hekmat@gmail.com",
@@ -59,53 +59,55 @@ export const profile: Profile = {
     resumeUrl: "/resume.pdf",
     stats: [
         { value: "$725K+", label: "recurring revenue from 75+ formulations taken to production", gauge: 0.85 },
-        { value: "89 → 91%", label: "Mg extraction after optimizing a pilot leach circuit", gauge: 0.91 },
-        { value: "23%", label: "faster filtration from a redesigned filter press", gauge: 0.6 },
+        { value: "89 → 91%", label: "Mg extraction after optimizing a pilot-scale HCl leach", gauge: 0.91 },
+        { value: "23%", label: "faster filtration from a redesigned startup procedure", gauge: 0.6 },
         { value: "15,000 t/yr", label: "lithium recycling plant designed (capstone)", gauge: 0.75 },
     ],
     about: {
-        summary: "Chemical Engineering student at Toronto Metropolitan University completing my final course (graduating Dec 2026) and available now for full-time new graduate roles. Currently working as a Junior Metallurgist in process research at Ortech Inc. Hands-on experience optimizing pilot-scale leach circuits, scaling extraction processes, and developing powder coating formulations in R&D. Skilled in mass and energy balances, equipment and piping sizing, and tools like Aspen Plus, SolidWorks, and Python.",
+        summary: "B.Eng, Chemical Engineering (Dec 2026) from Toronto Metropolitan University. As a Junior Metallurgist at Process Research Ortech, I ran a 5-stage continuous pilot bioleaching circuit, improved filtration and leach procedures, and commissioned pilot equipment. Before that, at Protech Group, I took 75+ powder coating formulations from R&D into full-scale production. I'm open to full-time process engineering and metallurgy roles.",
         highlights: [
-            "Pilot-Scale Operations & Hydrometallurgy (Leaching, Filtration)",
-            "Process Design (Mass & Energy Balances, PFDs, Equipment Sizing)",
-            "Process Simulation & Modeling (Aspen Plus, HYSYS, Python)",
-            "Safety & SOP Development (WHMIS, Acid Handling)"
+            "Mass & energy balances, equipment & piping sizing (NPSH)",
+            "PFDs, P&IDs (ISA 5.1), process control (pH, ORP, DO)",
+            "Pilot plant operation, bioleaching and acid leaching, commissioning",
+            "Root cause analysis, risk assessment, SOP development (WHMIS)",
+            "Filter press & vacuum filtration, hazardous material handling",
+            "Aspen Plus, Aspen HYSYS, Python, SolidWorks, Excel, MATLAB"
         ],
         education: {
-            degree: "Bachelor of Engineering in Chemical Engineering",
+            degree: "B.Eng, Chemical Engineering (Dec 2026)",
             school: "Toronto Metropolitan University",
-            graduation: "Expected Dec 2026",
+            graduation: "Completed",
             gpa: undefined,
         }
     },
     skills: [
         {
             category: "Process Engineering",
-            items: ["Mass & energy balances", "Equipment & piping sizing", "PFDs", "Process optimization", "Pilot-scale operations"]
+            items: ["Mass & energy balances", "Equipment & piping sizing (NPSH)", "PFDs", "P&IDs (ISA 5.1)", "Process control (pH, ORP, DO)", "Commissioning", "Root cause analysis", "Risk assessment"]
         },
         {
-            category: "Software & Programming",
-            items: ["Aspen Plus", "Aspen HYSYS", "Python", "SolidWorks", "Excel", "MATLAB", "Java"]
+            category: "Software & Programming Languages",
+            items: ["Aspen Plus", "Aspen HYSYS", "Python", "SolidWorks", "Excel", "MATLAB"]
         },
         {
             category: "Lab & Process Skills",
-            items: ["Leaching", "Filter press & vacuum filtration", "Hazardous material handling (WHMIS)", "SOP development"]
+            items: ["Bioleaching and acid leaching", "Pilot plant operation", "Filter press & vacuum filtration", "Hazardous material handling (WHMIS)", "SOP development"]
         }
     ],
     experience: [
         {
             id: "exp2",
-            role: "Junior Metallurgist - Process Research",
-            company: "Ortech Inc.",
+            role: "Junior Metallurgist",
+            company: "Process Research Ortech Inc.",
             location: "Mississauga, ON",
-            date: "May 2026 – Present",
+            date: "May 2026 – Dec 2026",
             bullets: [
-                "Optimized Mg extraction in a pilot-scale HCl leach circuit by testing acid concentrations from 10–20%, identifying 16% as optimal and raising extraction from 89% to 91%.",
-                "Redesigned pilot filter press setup for leach residue separation, expanding filtration area from 8 to 12 plates and revising the operating procedure to cut filtration time by 23%.",
-                "Co-designed and scaled extraction processes for magnesium chloride recovery, introducing a water-wash and vacuum filtration protocol that recovered 93% purity silica from the process residue.",
-                "Diagnosed and repaired leaking lines and miscalibrated dosing pumps across pilot plant and lab unit operations, cutting chemical consumption by 5% and reducing downtime by 1 hour/day.",
-                "Wrote 3 SOPs for pilot plant HCl charging and acid transfers and trained a new hire on safe acid handling.",
-                "Co-authored a client technical report on pilot-scale MgCl₂ leach results, compiling test data and mass balances."
+                "Operated a 5-stage continuous pilot bioleaching circuit recovering nickel from sulphide tailings, controlling pH, ORP, dissolved oxygen and temperature through acid/base dosing and aeration",
+                "Redesigned the filter press startup procedure, replacing manual bucket recirculation with a direct filtrate return to the feed drum; adopted as standard practice, cutting filtration time by 23%",
+                "Optimized Mg extraction for a pilot-scale HCl leach by testing 10–20% acid in the lab and showing extraction plateaued above 16%; set 16% as the operating point, raising extraction from 89% to 91% without excess acid use",
+                "Solved a filtration failure in the NaOH leach of MgCl₂ residue, where the viscous slurry could not be filter-pressed: proposed water dilution and vacuum filtration, enabling recovery of 93% purity silica",
+                "Eliminated recurring acid leaks by recommissioning acid-resistant piping from a previous pilot setup, and caught dosing pump drift through timed flow checks, cutting chemical use by 5% and downtime by 1 h/day",
+                "Co-authored a technical report on pilot leach results, contributing the mass and energy balances and 3 SOPs for HCl charging and acid transfers; used the SOPs to train a new hire on safe acid handling"
             ]
         },
         {
@@ -115,11 +117,11 @@ export const profile: Profile = {
             location: "Toronto, ON",
             date: "Jan 2025 – Aug 2025",
             bullets: [
-                "Prepared and validated powder coating formulations using mixing, extrusion, and grinding, including 75+ that advanced to full-scale production, generating 70 tons annually and $725K+ in recurring revenue.",
-                "Resolved 5+ contamination cases by systematically isolating raw materials, equipment, and process steps, raising batch pass rates by 20% and freeing lab capacity that added $15K+ in profit.",
-                "Analyzed Excel batch data on resin ratio, cure time, and pigment load to find patterns in successful trials, cutting trial iterations and saving 5 hours per formulation.",
-                "Digitized manual batch records and lab documentation for 200+ formulations, cutting record retrieval time and reducing downtime by 7% ($10.5K+ annual savings).",
-                "Diagnosed dispersion and formulation-balance failures in client samples, adjusting formulations, grinding and baking times, and extruder settings until samples passed client evaluation."
+                "Developed and validated powder coating formulations (mixing, extrusion, grinding), moving 75+ into full-scale production: 70 t/yr and $725K+ in recurring revenue",
+                "Resolved 5+ contamination cases through root cause analysis, isolating raw materials, equipment and process steps to raise batch pass rates by 20% and add $15K+ in profit",
+                "Analyzed Excel batch data (resin ratio, cure time, pigment load) to find success drivers, saving 5 hours per formulation",
+                "Digitized batch records for 200+ formulations, cutting retrieval time and downtime by 7% ($10.5K+ annual savings)",
+                "Troubleshot dispersion and formulation-balance failures in client samples, adjusting formulations, grinding, bake times and extruder settings until samples passed client evaluation"
             ]
         },
     ],
@@ -129,13 +131,13 @@ export const profile: Profile = {
             title: "Lithium Recycling Plant Design (Capstone)",
             category: "Process Design",
             impact: "Designed a 15,000 t/yr battery bioleaching plant recovering ~86% Li as Li₂CO₃.",
-            tools: ["Bioleaching", "Mass & Energy Balances", "Equipment & Piping Sizing"],
-            description: "Capstone design of a battery bioleaching plant processing 15,000 t/yr of spent lithium-ion batteries, achieving ~86% lithium recovery as Li₂CO₃ (~1,930 t/yr).",
+            tools: ["Bioleaching", "Mass & Energy Balances", "Equipment & Piping Sizing", "Risk Assessment"],
+            description: "Capstone design of a 15,000 t/yr battery bioleaching plant using batch bioleaching reactors, with ~86% lithium recovery as Li₂CO₃ (~1,930 t/yr).",
             featured: true,
             bullets: [
-                "Sized all equipment and piping, including 2 bioleaching batch reactors (54 m³ each), 4 membrane filter presses, and 35 pipelines and pumps with pressure drop and NPSH checks.",
-                "Performed mass balances for a 15,000 t/yr battery bioleaching plant, achieving ~86% Li recovery as Li₂CO₃ (~1,930 t/yr).",
-                "Completed energy balances for 15 major units, including 443 kW aeration compressors and a 325 kW heat exchanger."
+                "Sized equipment and piping, including 2 bioleaching batch reactors (54 m³ each), 4 membrane filter presses, and 35 pipelines and pumps with pressure drop and NPSH checks",
+                "Built mass balances for a 15,000 t/yr battery bioleaching plant, with ~86% Li recovery as Li₂CO₃ (~1,930 t/yr)",
+                "Completed energy balances for 15 major units (incl. 443 kW aeration compressors, 325 kW heat exchanger) and the risk assessment"
             ],
             links: [
                 { label: "Report 1 (Nov 2025)", url: "/projects/lithium-recycling-report.pdf" },
@@ -151,9 +153,9 @@ export const profile: Profile = {
             description: "Users search for and add units in flow order (tanks, pumps, reactors, exchangers, distillation columns, separators, compressors, crystallizers, thickeners and more), and the generator applies my control philosophy rules to add standard instrumentation, valves and control loops, tag them to ISA 5.1, and draw the diagram. Clicking any item explains why it is there.",
             featured: true,
             bullets: [
-                "Defined the control philosophy for 17 unit types, from reactors and distillation columns to compressors, crystallizers and thickeners, and implemented it with AI-assisted development.",
-                "Generates a clean left-to-right P&ID with orthogonal line routing, field vs. control-room instrument bubbles, standard valve symbols, a legend and a title block, exportable to SVG, PNG or PDF.",
-                "Includes a 5-stage continuous bioleaching circuit example, the process from my capstone design."
+                "Defined control philosophy for 17 unit types and built an AI-assisted tool that generates ISA 5.1-tagged P&IDs",
+                "Each instrument, valve and control loop is explained on click",
+                "Includes a 5-stage continuous bioleaching circuit example, modelled on the pilot circuit I operated."
             ],
             links: [
                 { label: "Open P&ID Generator", url: "/pid-generator" },
@@ -164,13 +166,12 @@ export const profile: Profile = {
             id: "p3",
             title: "Process Equipment Sizing Program",
             category: "Coding",
-            impact: "Developed Python app for pump, pipe, and reactor sizing.",
+            impact: "Built a Python app for pump, pipe hydraulics and reactor sizing.",
             tools: ["Python", "Fluid Mechanics", "Design Correlations"],
             description: "Developed a Python-based process equipment sizing application integrating fluid mechanics and reaction engineering to evaluate pump performance, pipe hydraulics, and reactor sizing under user-defined conditions.",
             featured: true,
             bullets: [
-                "Implemented core chemical engineering design correlations, including flow regime analysis, friction factor correlations, and total dynamic head calculations within an interactive user interface.",
-                "Generated equipment sizing and performance estimates to support preliminary design and feasibility studies.",
+                "Built a Python app for pump, pipe hydraulics and reactor sizing (flow regime, friction factor, TDH correlations)",
                 "Ported to a live in-browser calculator, extended with heat exchanger, storage tank, PFR and flash drum modules."
             ],
             links: [
@@ -181,13 +182,12 @@ export const profile: Profile = {
             id: "p2",
             title: "Liquid-Liquid Blending Unit Design",
             category: "Equipment Design",
-            impact: "Engineered stirred-tank blending system for miscible liquids.",
+            impact: "Designed a stirred-tank blending system in SolidWorks.",
             tools: ["SolidWorks", "Process Control", "Impeller Design"],
-            description: "Engineered a stirred-tank blending system for miscible liquids, optimized through impeller design and tank geometry.",
+            description: "Designed a stirred-tank blending system for miscible liquids in SolidWorks, optimizing impeller/tank geometry and control strategy.",
             featured: true,
             bullets: [
-                "Modeled equipment in SolidWorks and evaluated mixing geometry to support uniform concentration at steady state.",
-                "Evaluated and selected process control strategies for optimal concentration consistency and minimal composition variability."
+                "Designed a stirred-tank blending system in SolidWorks, optimizing impeller/tank geometry and control strategy"
             ],
             links: [
                 { label: "View 3D Model", url: "/projects/blending-unit-3d.html" },
