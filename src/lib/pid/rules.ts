@@ -21,6 +21,8 @@ export interface UnitSpec {
     type: UnitType;
     service: string;   // plain-language service description, e.g. "Feed tank"
     options: Options;
+    /** When set, this unit starts a new branch fed from that earlier unit; the units after it continue the branch. */
+    branchFrom?: string;
 }
 
 export type OptionDef =
@@ -410,6 +412,22 @@ export const PRESETS = {
             newUnit('column', 'Distillation column'),
             newUnit('tank', 'Bottoms product tank'),
         ],
+    },
+    flashBranch: {
+        label: 'Flash Drum with Vapour Compression (branched)',
+        build: () => {
+            const flash = newUnit('separator', 'Flash drum');
+            const compressor = { ...newUnit('compressor', 'Vapour compressor'), branchFrom: flash.id };
+            return [
+                newUnit('tank', 'Feed tank'),
+                newUnit('pump', 'Feed pump', { flowControl: true }),
+                newUnit('hx', 'Feed heater', { utility: 'heating' }),
+                flash,
+                newUnit('tank', 'Liquid product tank'),
+                compressor,
+                newUnit('hx', 'Aftercooler', { utility: 'cooling' }),
+            ];
+        },
     },
     crystallization: {
         label: 'Crystallization, Dewatering & Drying',

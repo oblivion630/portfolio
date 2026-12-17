@@ -6,7 +6,7 @@
  */
 
 import React, { forwardRef } from 'react';
-import { Diagram, Primitive, Pt, LineKind, FOOTER } from '@/lib/pid/layout';
+import { Diagram, Primitive, Pt, LineKind } from '@/lib/pid/layout';
 
 const INK = '#0F172A', MUTED = '#64748B', UTIL = '#0E7490', ACCENT = '#0E7490', ALARM = '#B45309', SELECT = '#F59E0B';
 const FONT = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
@@ -225,8 +225,8 @@ function Equipment({ p, selected }: { p: Extract<Primitive, { kind: 'equipment' 
 
 const TONE = { ink: INK, muted: MUTED, alarm: ALARM, accent: ACCENT };
 
-function Legend() {
-    const y = FOOTER.y, row = (i: number) => y + 34 + i * 22;
+function Legend({ y }: { y: number }) {
+    const row = (i: number) => y + 34 + i * 22;
     const COL = [36, 300, 560];
     const label = (col: number, i: number, text: string) =>
         <text x={COL[col] + 56} y={row(i) + 3.5} fontSize={10} fill={INK} fontFamily={FONT}>{text}</text>;
@@ -278,8 +278,8 @@ function Legend() {
     );
 }
 
-function TitleBlock({ width }: { width: number }) {
-    const x = width - 400, y = FOOTER.y, w = 380;
+function TitleBlock({ width, y }: { width: number; y: number }) {
+    const x = width - 400, w = 380;
     const cells = [
         { label: 'DRAWING', value: 'P&ID Generator', bold: true },
         { label: 'DESIGNED BY', value: 'Hekmat Kawas' },
@@ -300,9 +300,11 @@ function TitleBlock({ width }: { width: number }) {
     );
 }
 
-interface Props { diagram: Diagram; selected: string | null; onSelect: (id: string | null) => void; fit: boolean }
+/** 'width' fits the container width, 'screen' fits the whole drawing in the container, a number is a zoom scale. */
+type Size = 'width' | 'screen' | number;
+interface Props { diagram: Diagram; selected: string | null; onSelect: (id: string | null) => void; size: Size }
 
-const PidDiagram = forwardRef<SVGSVGElement, Props>(function PidDiagram({ diagram, selected, onSelect, fit }, ref) {
+const PidDiagram = forwardRef<SVGSVGElement, Props>(function PidDiagram({ diagram, selected, onSelect, size }, ref) {
     const { width, height, prims } = diagram;
     const clickable = (detail: string | undefined, node: React.ReactNode, key: React.Key) =>
         detail ? (
@@ -316,9 +318,9 @@ const PidDiagram = forwardRef<SVGSVGElement, Props>(function PidDiagram({ diagra
             ref={ref}
             xmlns="http://www.w3.org/2000/svg"
             viewBox={`0 0 ${width} ${height}`}
-            width={fit ? '100%' : width}
-            height={fit ? undefined : height}
-            style={{ display: 'block', background: '#fff', maxWidth: fit ? '100%' : 'none' }}
+            width={typeof size === 'number' ? width * size : '100%'}
+            height={typeof size === 'number' ? height * size : size === 'screen' ? '100%' : undefined}
+            style={{ display: 'block', background: '#fff', maxWidth: typeof size === 'number' ? 'none' : '100%' }}
             onClick={() => onSelect(null)}
             role="img"
             aria-label="Generated piping and instrumentation diagram"
@@ -360,8 +362,8 @@ const PidDiagram = forwardRef<SVGSVGElement, Props>(function PidDiagram({ diagra
                 }
             })}
 
-            <Legend />
-            <TitleBlock width={width} />
+            <Legend y={diagram.footerY} />
+            <TitleBlock width={width} y={diagram.footerY} />
         </svg>
     );
 });

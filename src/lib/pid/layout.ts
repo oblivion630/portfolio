@@ -48,6 +48,7 @@ export interface Detail {
 export interface Diagram {
     width: number;
     height: number;
+    footerY: number;   // top of the legend and title block
     prims: Primitive[];
     details: Record<string, Detail>;
     warnings: string[];
@@ -97,6 +98,8 @@ interface Ctx {
     loop: number;       // loop number, e.g. 301
     x0: number;         // module left edge
     dosingTag?: string; // tag for this reactor's dosing pump
+    /** A branch takes this unit's second product stream; where that stream ends once drawn. */
+    secondary?: { taken: boolean; end?: Pt };
 }
 
 const has = (c: Ctx, id: RuleId) => ruleApplies(id, c.unit);
@@ -415,6 +418,12 @@ function controlValve(c: Ctx, key: string, letter: string, suffix: string, x: nu
 
 /** Outlet that does not continue to the next unit: arrow off the sheet with a label above it. */
 function offPage(c: Ctx, points: Pt[], label: string, labelX: number) {
+    // If a branch takes this stream, stop at the module edge so the branch connector carries on from here
+    if (c.secondary?.taken) {
+        c.sheet.line('process', points);
+        c.secondary.end = points[points.length - 1];
+        return;
+    }
     c.sheet.line('process', points, true);
     const [, y] = points[points.length - 1];
     c.sheet.text(labelX, y - 6, label, { size: 8.5, tone: 'muted' });
@@ -864,6 +873,23 @@ function compressorModule(c: Ctx): Module {
 // Whole-drawing layout
 // ---------------------------------------------------------------------------
 
+const ROW_H = 620;   // vertical space for each line of the process (main line, then each branch)
+const TEMPLATES: Record<Exclude<UnitType, 'blower'>, (c: Ctx) => Module> = {
+    tank: tankModule, mixer: tankModule, pump: pumpModule, reactor: reactorModule, hx: hxModule, filter: filterModule,
+    separator: separatorModule, column: columnModule, absorber: absorberModule, crystallizer: crystallizerModule,
+    evaporator: evaporatorModule, compressor: compressorModule, centrifuge: centrifugeModule,
+    thickener: thickenerModule, cyclone: cycloneModule, dryer: dryerModule,
+};
+
+/** Move every primitive added since index `from` down by dy (used to stack branch rows). */
+function shiftDown(prims: Primitive[], from: number, dy: number) {
+    for (let i = from; i < prims.length; i++) {
+        const p = prims[i];
+        if (p.kind === 'line') p.points = p.points.map(([x, y]) => [x, y + dy] as Pt);
+        else p.y += dy;
+    }
+}
+
 export function buildDiagram(units: UnitSpec[]): Diagram {
     const s = new Sheet();
     const warnings: string[] = [];
@@ -877,60 +903,103 @@ export function buildDiagram(units: UnitSpec[]): Diagram {
     units.filter(u => u.type === 'reactor' && u.options.phControl)
         .forEach((u, i) => { dosingTags[u.id] = `P-${UNIT_TYPES.pump.series + processPumps + i + 1}`; });
 
-    // Leave room on the left for the blower and its header when there is one.
-    const LEFT = blower ? 290 : 90;
-    let x = LEFT;
-    let prev: { x: number; y: number } | null = null;
-    const airDrops: number[] = [];
+    // 1. Split the unit list into lines: the main line, then a new line wherever a unit
+    //    starts a branch from an earlier unit. Units after a branch start continue that branch.
+    const lines: { units: UnitSpec[]; from?: string }[] = [{ units: [] }];
+    const seen = new Set<string>();
+    for (const u of train) {
+        if (u.branchFrom && seen.has(u.branchFrom) && lines[0].units.length) lines.push({ units: [u], from: u.branchFrom });
+        else {
+            if (u.branchFrom) warnings.push(`${tags[u.id].tag} branches from a unit that isn't upstream of it, so it continues the line instead.`);
+            lines[lines.length - 1].units.push(u);
+        }
+        seen.add(u.id);
+    }
+    const branchCount: Record<string, number> = {};
+    lines.slice(1).forEach(l => { branchCount[l.from!] = (branchCount[l.from!] ?? 0) + 1; });
 
-    train.forEach((unit, i) => {
-        const ctx: Ctx = { sheet: s, unit, tag: tags[unit.id].tag, loop: tags[unit.id].number, x0: x, dosingTag: dosingTags[unit.id] };
-        const TEMPLATES: Record<Exclude<UnitType, 'blower'>, (c: Ctx) => Module> = {
-            tank: tankModule, mixer: tankModule, pump: pumpModule, reactor: reactorModule, hx: hxModule, filter: filterModule,
-            separator: separatorModule, column: columnModule, absorber: absorberModule, crystallizer: crystallizerModule,
-            evaporator: evaporatorModule, compressor: compressorModule, centrifuge: centrifugeModule,
-            thickener: thickenerModule, cyclone: cycloneModule, dryer: dryerModule,
-        };
-        const m = TEMPLATES[unit.type as Exclude<UnitType, 'blower'>](ctx);
+    // Where each unit ended up, so branches can connect back to it
+    const placed: Record<string, { x0: number; width: number; outY: number; dy: number; secondaryEnd?: Pt; branchesUsed: number; last: boolean }> = {};
+    const LEFT = blower ? 290 : 90;   // room for the blower and air header on the main line
+    let rightEdge = 0;
+
+    // 2. Lay out each line left to right with the module templates, then shift it into its row.
+    lines.forEach((line, row) => {
+        const dy = row * ROW_H;
+        const firstPrim = s.prims.length;
+        const src = line.from ? placed[line.from] : undefined;
+        const branchX = src ? src.x0 + src.width + 12 * (src.branchesUsed + 1) : 0;
+        let x = src ? branchX + 50 : LEFT;
+        let prev: { x: number; y: number } | null = null;
+        const airDrops: number[] = [];
+        let firstInY = 0;
+
+        line.units.forEach((unit, i) => {
+            const ctx: Ctx = { sheet: s, unit, tag: tags[unit.id].tag, loop: tags[unit.id].number, x0: x, dosingTag: dosingTags[unit.id],
+                secondary: { taken: (branchCount[unit.id] ?? 0) > 0 } };
+            const m = TEMPLATES[unit.type as Exclude<UnitType, 'blower'>](ctx);
+
+            if (prev) {
+                // Orthogonal connection through the gap: across, up/down, across into the next inlet
+                const mid = prev.x + GAP / 2;
+                s.line('process', prev.y === m.inY ? [[prev.x, prev.y], [x, m.inY]] : [[prev.x, prev.y], [mid, prev.y], [mid, m.inY], [x, m.inY]], true);
+            } else if (!src) {
+                s.line('process', [[x - 60, m.inY], [x, m.inY]], true);
+                s.text(x - 60, m.inY - 8, 'Feed', { size: 9, tone: 'muted' });
+            }
+            if (i === 0) firstInY = m.inY;
+
+            // Equipment tag and service under every unit
+            s.text(m.eqX, EQ_LABEL_Y, ctx.tag, { size: 12, anchor: 'middle', weight: 'bold', detail: `${unit.id}:eq` });
+            s.text(m.eqX, EQ_LABEL_Y + 15, unit.service, { size: 9.5, anchor: 'middle', tone: 'muted' });
+
+            if (m.airDrop) airDrops.push(m.airDrop);
+            const end = ctx.secondary?.end;
+            placed[unit.id] = { x0: x, width: m.width, outY: m.outY + dy, dy, secondaryEnd: end ? [end[0], end[1] + dy] : undefined,
+                branchesUsed: 0, last: i === line.units.length - 1 };
+            prev = { x: x + m.width, y: m.outY };
+            x += m.width + (i < line.units.length - 1 ? GAP : 0);
+        });
 
         if (prev) {
-            // Orthogonal connection through the gap: across, up/down, across into the next inlet
-            const mid = prev.x + GAP / 2;
-            s.line('process', prev.y === m.inY ? [[prev.x, prev.y], [x, m.inY]] : [[prev.x, prev.y], [mid, prev.y], [mid, m.inY], [x, m.inY]], true);
-        } else {
-            s.line('process', [[x - 60, m.inY], [x, m.inY]], true);
-            s.text(x - 60, m.inY - 8, 'Feed', { size: 9, tone: 'muted' });
+            const p = prev as { x: number; y: number };
+            s.line('process', [[p.x, p.y], [p.x + 60, p.y]], true);
+            s.text(p.x + 64, p.y + 4, 'Product', { size: 9, tone: 'muted' });
+            rightEdge = Math.max(rightEdge, p.x + 130);
         }
 
-        // Equipment tag and service under every unit
-        s.text(m.eqX, EQ_LABEL_Y, ctx.tag, { size: 12, anchor: 'middle', weight: 'bold', detail: `${unit.id}:eq` });
-        s.text(m.eqX, EQ_LABEL_Y + 15, unit.service, { size: 9.5, anchor: 'middle', tone: 'muted' });
+        // Air header: the blower feeds the main line; branches get their own header labelled with its source
+        if (row === 0 && (blower || airDrops.length)) {
+            const start = blower ? blowerModule(s, blower, tags[blower.id].tag, tags[blower.id].number, 20) : 20;
+            if (!blower) s.text(20, HEADER_Y - 8, 'Air supply', { size: 9, tone: 'muted' });
+            const end = airDrops.length ? Math.max(...airDrops) : start + 170;
+            s.line('utility', [[start, HEADER_Y], [end, HEADER_Y]], !airDrops.length);
+            if (!airDrops.length) s.text(end + 6, HEADER_Y + 3, 'Air to users', { size: 9, tone: 'muted' });
+            if (blower && !airDrops.length) warnings.push('The blower has no aerated reactor to supply. Turn on "Aerated" for a reactor to connect it.');
+        } else if (row > 0 && airDrops.length) {
+            const start = Math.min(...airDrops) - 70;
+            s.line('utility', [[start, HEADER_Y], [Math.max(...airDrops), HEADER_Y]]);
+            s.text(start, HEADER_Y - 8, blower ? `Air from ${tags[blower.id].tag}` : 'Air supply', { size: 9, tone: 'muted' });
+        }
 
-        if (m.airDrop) airDrops.push(m.airDrop);
-        prev = { x: x + m.width, y: m.outY };
-        x += m.width + (i < train.length - 1 ? GAP : 0);
+        shiftDown(s.prims, firstPrim, dy);
+
+        // 3. Connect the branch to its source: from the source's second product stream if it has
+        //    one and it isn't already taken, otherwise from a tee on its outlet.
+        if (src) {
+            const useSecondary = src.branchesUsed === 0 && !!src.secondaryEnd;
+            const from: Pt = useSecondary ? src.secondaryEnd! : [src.x0 + src.width, src.outY];
+            const target: Pt = [branchX + 50, firstInY + dy];
+            s.line('process', [from, [branchX, from[1]], [branchX, target[1]], target], true);
+            // Hop over the source's main outlet if the branch drops across it
+            if (useSecondary && src.outY > from[1] && src.outY < target[1]) s.prims.push({ kind: 'hop', x: branchX, y: src.outY, line: 'process', under: 'process' });
+            if (++src.branchesUsed > 3) warnings.push('More than three branches from one unit will overlap. Spread them across different units.');
+        }
     });
 
-    if (prev) {
-        const p = prev as { x: number; y: number };
-        s.line('process', [[p.x, p.y], [p.x + 60, p.y]], true);
-        s.text(p.x + 64, p.y + 4, 'Product', { size: 9, tone: 'muted' });
-        x = p.x + 130;
-    }
-
-    // Air header: from the blower (or an off-sheet supply) to the last aerated reactor
-    if (blower || airDrops.length) {
-        const start = blower ? blowerModule(s, blower, tags[blower.id].tag, tags[blower.id].number, 20) : 20;
-        if (!blower) s.text(20, HEADER_Y - 8, 'Air supply', { size: 9, tone: 'muted' });
-        const end = airDrops.length ? Math.max(...airDrops) : start + 170;
-        s.line('utility', [[start, HEADER_Y], [end, HEADER_Y]], !airDrops.length);
-        if (!airDrops.length) s.text(end + 6, HEADER_Y + 3, 'Air to users', { size: 9, tone: 'muted' });
-        if (blower && !airDrops.length) warnings.push('The blower has no aerated reactor to supply. Turn on "Aerated" for a reactor to connect it.');
-    }
-
-    const width = Math.max(x, 1240);   // room for the legend and title block
-    return { width, height: HEIGHT, prims: s.prims, details: s.details, warnings };
+    const footerY = (lines.length - 1) * ROW_H + FOOTER_Y;
+    const width = Math.max(rightEdge, 1240);   // room for the legend and title block
+    return { width, height: footerY + (HEIGHT - FOOTER_Y), footerY, prims: s.prims, details: s.details, warnings };
 }
 
-export const FOOTER = { y: FOOTER_Y };
 export { RULE_BY_ID };

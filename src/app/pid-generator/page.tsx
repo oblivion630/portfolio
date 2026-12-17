@@ -35,7 +35,8 @@ export default function PidGeneratorPage() {
                         <p>
                             Add units in flow order and choose their options. The generator applies a control philosophy to each
                             unit, adding the standard instruments, valves and loops, tags everything to ISA 5.1, and draws the result.
-                            Click anything on the drawing to see why it is there.
+                            Drag units to reorder them, branch a stream off any unit, and click anything on the drawing
+                            to see why it is there.
                         </p>
                         <p>
                             I defined the control philosophy rules below and implemented the tool with AI-assisted development.
